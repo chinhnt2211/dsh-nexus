@@ -44,19 +44,6 @@ Khi bạn chọn host lần đầu, plugin chuẩn bị runtime trong `~/.local/
 - **Gỡ cài đặt.** Gỡ **DSH Nexus** trong **Plugins**. Workspace và runtime đã tải vẫn nằm trên Linux.
 - **Profile tùy chỉnh.** Sao lưu các cấu hình bạn đã sửa. ID preset là `nexus-remote-dev`. Mục `nexus-wsl` trong `cordis.patch.yml` cấu hình nhà cung cấp host WSL và vẫn được ưu tiên hơn cơ chế tự phát hiện.
 
-## Dọn Session cũ
-
-Để gọn sidebar, nhấp chuột phải vào Session và chọn **Archive session**. Khi cần khôi phục, mở **View options → Archived only**, rồi chọn **Unarchive session**. Archive giữ nguyên log. DSH Desktop rc.5 chưa có chức năng xóa vĩnh viễn hoặc tự dọn theo thời hạn lưu giữ.
-
-Với backend JSONL mặc định, có thể dời các log đã chọn ra khỏi vùng lưu trữ đang dùng khi DSH đã thoát:
-
-1. Chọn **Copy Session ID** cho từng Session cần dọn. Thoát hẳn Desktop và mọi tiến trình DSH dùng chung thư mục dữ liệu.
-2. Sao lưu thư mục dữ liệu DSH. Thư mục log mặc định là `%USERPROFILE%\.dsh\sessions`. Nếu dùng `DSH_HOME` tùy chỉnh, kiểm tra thư mục `sessions` bên trong hoặc cấu hình backend lưu trữ.
-3. Trong thư mục dự án dưới thư mục log, tìm thư mục Session khớp với ID đã sao chép. Di chuyển nguyên thư mục Session, gồm tất cả các phiên bản log, sang nơi sao lưu nằm ngoài thư mục log đang dùng. Nếu chưa xác định đúng ID, để nguyên thư mục.
-4. Mở lại Desktop và kiểm tra các Session còn lại vẫn mở được. Muốn hoàn tác, thoát Desktop và đưa thư mục Session về vị trí cũ.
-
-Di chuyển log sang thư mục khác trên cùng ổ đĩa không giải phóng dung lượng. Cách trên chỉ xử lý log JSONL. Tham chiếu Workspace và tệp media lưu riêng có thể vẫn còn. Nếu dùng SQLite hoặc backend tùy chỉnh, áp dụng quy trình bảo trì của backend đó. Xem [cấu trúc lưu trữ JSONL của DSH](https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/session/session-persistence-jsonl/README.md#on-disk-layout).
-
 ## Xem file WSL trong bảng bên phải
 
 Trong Desktop, thêm Workspace bằng đường dẫn chia sẻ WSL của Windows, ví dụ `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Tạo Session trong Workspace đó. Nếu muốn công cụ chạy trong Linux, chọn **Remote development** và host WSL trỏ đến cùng thư mục Linux. Mở **Workspace files** ở bảng bên phải và bấm vào file để xem nội dung.

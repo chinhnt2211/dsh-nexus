@@ -44,19 +44,6 @@ The first host selection prepares the runtime under `~/.local/share/dsh-nexus` i
 - **Uninstall.** Remove **DSH Nexus** in **Plugins**. Your Linux workspace and downloaded runtime remain on disk.
 - **Custom profiles.** Back up any overrides you added. The preset ID is `nexus-remote-dev`. The `nexus-wsl` entry in `cordis.patch.yml` configures the WSL host provider and still takes precedence over automatic discovery.
 
-## Clean up old Sessions
-
-For a shorter sidebar list, right-click a Session and select **Archive session**. To restore it, use **View options → Archived only**, then select **Unarchive session**. Archiving retains the log. DSH Desktop rc.5 has no built-in permanent deletion or automatic retention policy.
-
-For the default JSONL backend, you can move selected logs out of active storage as offline maintenance:
-
-1. Use **Copy Session ID** on each Session you want to remove from active storage. Fully quit Desktop and any other DSH instance using the same data directory.
-2. Back up the DSH data directory. The default log root is `%USERPROFILE%\.dsh\sessions`; with a custom `DSH_HOME`, check its `sessions` directory or your persistence configuration.
-3. Under the project folder in that root, locate the session-owned directory that matches the copied ID. Move that whole directory, including all log generations, to a backup outside the active log root. Leave it in place if you cannot confirm the match.
-4. Reopen Desktop and verify that the remaining history opens correctly. To undo the move, quit Desktop and restore the directory to its original path.
-
-Moving logs to another folder on the same drive does not free disk space. This procedure targets JSONL logs only. Workspace references and separately stored media can remain. For SQLite or another custom backend, use its own maintenance procedure. See the [DSH JSONL storage layout](https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/session/session-persistence-jsonl/README.md#on-disk-layout).
-
 ## Browse WSL files in the right sidebar
 
 Add a Desktop Workspace using its Windows WSL share, for example `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Create a Session in that Workspace. Choose **Remote development** and select the same directory on the WSL host if you want Session tools to run in Linux. Open **Workspace files** in the right sidebar and click a file to preview it.
