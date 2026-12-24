@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "WSL remote development",
+    "title": "Remote Development",
     "description": "Run DeepSeek Harness Session tools in a configured WSL distro."
   }
 }

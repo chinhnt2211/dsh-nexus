@@ -1,4 +1,6 @@
-# WSL remote development
+# Remote Development
+
+[Tiếng Việt](README.vi.md)
 
 `dsh-remote-dev` is a host-only DeepSeek Harness bundle. It registers configured WSL distributions as Execution Hosts and adds the `nexus-wsl` preset for Bash, file editing and search.
 
@@ -16,14 +18,13 @@ git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-d
 
 Desktop uses Windows Git credentials if GitHub requires authentication. For an SSH setup on Windows, replace the URL prefix with `git+ssh://git@github.com/` and retain the repository path and fragment. The Git package includes the prebuilt adapter. When changing the adapter source, run `pnpm run build` and commit the updated files in `lib/` with the source. It does not contain a machine-specific WSL runtime or workspace path.
 
-Prepare the runtime inside Ubuntu WSL using a checkout of the repository. Replace the workspace path with an existing Linux directory.
+Prepare the runtime once inside Ubuntu WSL using the installed bundle. Set the path to match your Windows account and Desktop profile. Replace the last argument with an existing Linux workspace.
 
 ```sh
-git clone git@github.com:chinhnt2211/dsh-nexus.git
-cd dsh-nexus/packages/dsh-remote-dev
-pnpm install --frozen-lockfile --ignore-scripts
-/usr/bin/python3 bootstrap.py "$HOME/dev/my-project"
+/usr/bin/python3 "/mnt/c/Users/<WindowsUser>/.dsh/profiles/desktop/node_modules/dsh-remote-dev/bootstrap.py" "$HOME/dev/my-project"
 ```
+
+The script downloads the pinned runtime and daemon and prints the host configuration. This step needs network access on the first run and requires no WSL checkout or pnpm installation.
 
 Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.dsh\profiles\desktop`), add `"@deepseek-ai/dsh-client-ui-exec-host"` to the existing `dsh.profile.bundles` array in `package.json` if missing. In the same directory, add this entry to `cordis.patch.yml`, or update the existing `nexus-wsl` entry. Replace the entire placeholder JSON object with the one-line JSON printed by bootstrap.
 
@@ -51,10 +52,10 @@ Use this flow to add the WSL bundle to your existing Desktop profile. The first 
    The command builds the plugin, prepares the WSL runtime and prints the Windows path to a configured standalone bundle. It does not launch Desktop or edit its profile. Keep the exported directory in place because Plugin Manager links it. Export again to a new directory when updating the build or switching the configured workspace.
 
 2. Enable the built-in Execution Host picker once in your target profile. Fully quit Desktop, back up its profile `package.json`, then add `"@deepseek-ai/dsh-client-ui-exec-host"` once to the existing `dsh.profile.bundles` array. Keep all existing entries. The default profile file is `%USERPROFILE%\.dsh\profiles\desktop\package.json`. Use the corresponding profile path if you changed `DSH_HOME`. Reopen Desktop.
-3. In Desktop, open **Plugins → Add plugin**, paste the Windows directory printed in step 1 and select **Install**. The installed list shows **WSL remote development**. Fully quit and reopen Desktop after installation so the execution host roster reloads.
+3. In Desktop, open **Plugins → Add plugin**, paste the Windows directory printed in step 1 and select **Install**. The installed list shows **Remote Development**. Fully quit and reopen Desktop after installation so the execution host roster reloads.
 4. In **New Session**, select `nexus-wsl`, open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
 
-To update, export to a new directory, uninstall the previous bundle from **Plugins**, and install from the new path. To remove WSL integration, uninstall **WSL remote development**. The Linux runtime and workspace remain on disk.
+To update, export to a new directory, uninstall the previous bundle from **Plugins**, and install from the new path. To remove WSL integration, uninstall **Remote Development**. The Linux runtime and workspace remain on disk.
 
 ## Alternative setup with a separate profile
 

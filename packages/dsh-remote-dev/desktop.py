@@ -93,7 +93,10 @@ def main():
     if not re.fullmatch(r'[A-Za-z]:\\[^"\r\n]+', windows):
         parser.error("Expected a Windows drive path mounted in WSL")
     if args.export_bundle is not None:
-        prepare(directory, bundle_files(config), "--export-bundle")
+        files = bundle_files(config)
+        for name in ("bootstrap.py", "README.vi.md"):
+            files[Path(name)] = (HERE / name).read_bytes()
+        prepare(directory, files, "--export-bundle")
         print(windows)
         return
     prepare(directory, profile_files(config))

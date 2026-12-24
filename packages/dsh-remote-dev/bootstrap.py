@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import urllib.request
 import zipfile
@@ -19,6 +21,7 @@ URL = f"https://github.com/electron/electron/releases/download/v{VERSION}/electr
 ZIP_SHA = "765b846228245704d7796aaa8621b753cc5bbb9aec8d7ccd32c5fc268aa0348a"
 DAEMON_SHA = "45702c15bfe16aff167f27abe5f6d41384142cf867b0f11899008c8f2ec2ebb0"
 DAEMON = Path(__file__).resolve().parent / "node_modules/@deepseek-ai/dsh-exec-host/lib/daemon.js"
+DAEMON_ARCHIVE = "https://registry.npmjs.org/@deepseek-ai/dsh-exec-host/-/dsh-exec-host-0.3.0-rc.5.tgz"
 PACKAGES = ["ripgrep", "bubblewrap", "libnspr4", "libnss3", "libasound2t64"]
 
 
@@ -53,10 +56,32 @@ def smoke(base):
         raise ValueError("Unexpected Electron version")
 
 
+def prepare_daemon(destination):
+    if DAEMON.is_file():
+        shutil.copyfile(DAEMON, destination)
+    else:
+        limit = 8 * 1024 * 1024
+        with urllib.request.urlopen(DAEMON_ARCHIVE, timeout=30) as response:
+            archive = response.read(limit + 1)
+        if len(archive) > limit:
+            raise ValueError("DSH daemon archive exceeds the download size limit")
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r|gz") as package:
+            for member in package:
+                if member.name != "package/lib/daemon.js":
+                    continue
+                if not member.isfile() or member.size > limit:
+                    raise ValueError("Invalid daemon entry in the DSH rc.5 archive")
+                with package.extractfile(member) as source:
+                    destination.write_bytes(source.read())
+                break
+            else:
+                raise ValueError("Missing daemon entry in the DSH rc.5 archive")
+    if digest(destination) != DAEMON_SHA:
+        raise ValueError("DSH rc.5 daemon SHA256 mismatch")
+
+
 def prepare(base, downloads, archive):
-    shutil.copyfile(DAEMON, base / "desktop-daemon.mjs")
-    if digest(base / "desktop-daemon.mjs") != DAEMON_SHA:
-        raise ValueError("Expected the DSH rc.5 daemon. Check the frozen pnpm installation.")
+    prepare_daemon(base / "desktop-daemon.mjs")
     if archive is None:
         archive = downloads / "electron.zip"
         with urllib.request.urlopen(URL, timeout=120) as response, archive.open("wb") as out:
@@ -139,5 +164,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError, zipfile.BadZipFile) as error:
         sys.exit(f"Bootstrap failed: {error}")

@@ -8,7 +8,9 @@
     "lib",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg"
+    "icon.svg",
+    "bootstrap.py",
+    "README.vi.md"
   ],
   "dsh": {
     "bundle": {
