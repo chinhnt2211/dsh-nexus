@@ -1,23 +1,76 @@
 # DSH Nexus
 
-DSH Nexus là bundle tổng cho DeepSeek Harness Desktop. Bản đầu đi kèm **Remote Development** để chạy công cụ của Session trong Ubuntu WSL. Remote Development cũng có bản cài độc lập.
+[English](README.md) · [Tiếng Việt](README.vi.md)
 
-## Cài DSH Nexus
+DSH Nexus is an installable bundle for DeepSeek Harness Desktop. It gives you one Plugin Manager entry for the Nexus plugins. The current preview includes **Remote Development**, which runs Session tools in Ubuntu WSL from Windows Desktop.
 
-Trên DeepSeek Harness Desktop **0.3.0-rc.5**, mở **Plugins → Add plugin** và dán URL sau.
+## Included plugins
+
+| Plugin | What it does |
+| --- | --- |
+| Remote Development (`dsh-remote-dev`) | Runs Bash, file reading, writing, editing, and search in the WSL workspace selected for a Session. Also available as a standalone plugin. [English guide](packages/dsh-remote-dev/README.md) · [Vietnamese guide](packages/dsh-remote-dev/README.vi.md) |
+
+## Requirements
+
+- DeepSeek Harness Desktop **0.3.0-rc.5** on Windows.
+- **Ubuntu 24.04 x86-64** already installed in WSL, with Python 3. Automatic discovery recognizes distros named `Ubuntu` or `Ubuntu-24.04`.
+- Access to GitHub for plugin installation. The first WSL connection also needs access to GitHub, npm, and Ubuntu package repositories to prepare the Linux runtime.
+
+The default Desktop profile can set up WSL through the UI. You do not need to clone the repository in WSL, install pnpm in WSL, or edit the profile for this flow.
+
+## Install
+
+1. If **Remote Development** is already installed as a standalone bundle, uninstall it first to avoid duplicate presets and host registrations.
+2. In Desktop, open **Plugins → Add plugin** and paste the Git URL below.
+3. Click **Install**, then **Enable now** if the button appears.
 
 ```text
 git+https://github.com/chinhnt2211/dsh-nexus.git#main
 ```
 
-Bấm **Install**, rồi **Enable now** nếu Desktop hiển thị nút này. Nếu profile đã cài `dsh-remote-dev` độc lập, gỡ bản độc lập trước để tránh nạp trùng preset và host.
+**DSH Nexus** appears in the installed plugins list. This URL installs the whole bundle. Use the standalone plugin guide if you only want Remote Development.
 
-Ubuntu 24.04 x86-64 phải được cài sẵn trong WSL. Vào **New Session**, chọn preset `nexus-wsl`, mở **Local machine**, chọn **WSL: Ubuntu-24.04** và thư mục Linux. Plugin chuẩn bị runtime khi bạn chọn host lần đầu. Xem [hướng dẫn Remote Development tiếng Việt](packages/dsh-remote-dev/README.vi.md) hoặc [English](packages/dsh-remote-dev/README.md) để biết các yêu cầu và cách xử lý lỗi.
+## Start a WSL session
 
-## Nhận bản cập nhật
+1. Open **New Session** and select the `nexus-wsl` preset.
+2. Open **Local machine**, select **WSL: Ubuntu-24.04**, and choose a Linux workspace directory.
+3. Click **Open**, then select your model and start the Session.
 
-Khi Nexus bổ sung hoặc phát hành phiên bản mới của plugin con, cập nhật bundle **DSH Nexus** trong Plugin Manager. Với URL nhánh `#main` ở trên, cách lấy bản mới là gỡ bundle tổng rồi cài lại từ cùng URL. Bạn chỉ cần cài lại một bundle. Workspace và runtime Linux nằm ngoài bundle. Giữ bản sao cấu hình profile nếu bạn đã tùy chỉnh.
+The first host selection prepares the runtime under `~/.local/share/dsh-nexus` in the distro. If the directory picker times out while setup is running, wait for the download and select the host again.
 
-## Thêm plugin vào bản phân phối
+## Update or uninstall
 
-Giữ plugin mới trong thư mục riêng dưới `packages/` và giữ luồng cài độc lập khi cần. Khi đưa plugin vào Nexus, khai báo module và tài nguyên của plugin trong manifest gốc rồi thêm patch của nó vào `scripts/sync-bundle.mjs`. Build plugin, chạy `npm run sync:bundle` và `npm run check:bundle`, kiểm tra danh sách file đóng gói bằng `npm pack --dry-run`, rồi nâng phiên bản `dsh-nexus` trước khi phát hành.
+- **Update.** The URL above follows `main`. To fetch a newer revision, uninstall **DSH Nexus** in **Plugins** and reinstall from the same URL. One reinstall updates all plugins included in the bundle.
+- **Uninstall.** Remove **DSH Nexus** in **Plugins**. Your Linux workspace and downloaded runtime remain on disk.
+- **Custom profiles.** Back up any overrides you added. An existing profile override for `nexus-wsl` still takes precedence over automatic discovery.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Plugin Manager cannot fetch the repository | Confirm that Desktop can reach GitHub. For a private repository, Windows Git must have access using its own credentials. |
+| No WSL host appears | Check that the bundle is enabled and that `wsl --list --quiet` in PowerShell lists `Ubuntu` or `Ubuntu-24.04`. For a custom name, use the [manual configuration guide](packages/dsh-remote-dev/README.md#manual-configuration). |
+| The directory picker cannot connect | Check the distro version, Python 3, and network access from WSL. If the first setup is still downloading, retry the host after it finishes. |
+| The Session runs tools on Windows | Check the execution host shown in the Session and select `nexus-wsl` with a WSL host. |
+
+## Scope
+
+Remote Development routes supported Session tools. Desktop's terminal, file tree, and diff remain local to Windows. Use trusted workspaces. DSH rc.5 does not forward sandbox policy to remote search. The Git installation flow and WSL directory selection were verified in a separate Windows Desktop test profile.
+
+## Develop and contribute
+
+The root `package.json` defines the installable bundle. Each component lives under `packages/`. The root Cordis patch is generated from the component patch so both installation paths use the same configuration.
+
+For changes to Remote Development, run these commands from the repository root.
+
+```sh
+pnpm --dir packages/dsh-remote-dev install --frozen-lockfile --ignore-scripts
+pnpm --dir packages/dsh-remote-dev run build
+npm run sync:bundle
+npm run check:bundle
+npm pack --dry-run
+```
+
+See the [plugin guide](packages/dsh-remote-dev/README.md#scope-and-verification) for the test commands. To include another plugin, add its runtime exports and package files to the root manifest, then add its patch to the bundle generator. Rebuild the component, commit the generated files, and bump the Nexus version before release.
+
+When reporting a problem or proposing a change, include the Desktop version, the plugin version or Git revision, the WSL distro if relevant, and steps to reproduce. [Open a GitHub issue](https://github.com/chinhnt2211/dsh-nexus/issues).

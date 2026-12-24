@@ -5,6 +5,7 @@
   "type": "module",
   "description": "DSH Nexus plugins for DeepSeek Harness.",
   "files": [
+    "README.vi.md",
     "cordis.patch.yml",
     "locale/*.json",
     "packages/dsh-remote-dev/lib",
