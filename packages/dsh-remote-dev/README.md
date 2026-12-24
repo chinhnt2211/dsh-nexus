@@ -14,7 +14,7 @@ In Windows Desktop, open **Plugins → Add plugin** and enter this Git package s
 git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
 ```
 
-Desktop uses Windows Git credentials if GitHub requires authentication. For an SSH setup on Windows, replace the URL prefix with `git+ssh://git@github.com/` and retain the repository path and fragment. The Git package includes the prebuilt adapter. It does not contain a machine-specific WSL runtime or workspace path.
+Desktop uses Windows Git credentials if GitHub requires authentication. For an SSH setup on Windows, replace the URL prefix with `git+ssh://git@github.com/` and retain the repository path and fragment. The Git package includes the prebuilt adapter. When changing the adapter source, run `pnpm run build` and commit the updated files in `lib/` with the source. It does not contain a machine-specific WSL runtime or workspace path.
 
 Prepare the runtime inside Ubuntu WSL using a checkout of the repository. Replace the workspace path with an existing Linux directory.
 
@@ -86,7 +86,7 @@ The first command lists supported installed distro names. The second uses truste
 
 ## Scope and verification
 
-The bundle routes Session tools. Desktop terminal, file tree and diff remain local. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Local directory installation and host listing were verified on Windows Desktop using a separate test profile. Git URL and registry installation have not been verified.
+The bundle routes Session tools. Desktop terminal, file tree and diff remain local. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Local directory and Git HTTPS installation were verified in separate Windows Desktop profiles. After applying the profile override and restarting Desktop, the Git-installed bundle listed the WSL host. Registry installation has not been verified.
 
 ```sh
 pnpm test
