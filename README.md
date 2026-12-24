@@ -13,7 +13,7 @@ DSH Nexus is an installable bundle for DeepSeek Harness Desktop. It gives you on
 ## Requirements
 
 - DeepSeek Harness Desktop **0.3.0-rc.5** on Windows.
-- **Ubuntu 24.04 x86-64** already installed in WSL, with Python 3. Automatic discovery recognizes distros named `Ubuntu` or `Ubuntu-24.04`.
+- **Ubuntu 24.04 or newer on x86-64** in WSL, with Python 3. Automatic discovery recognizes names starting with `Ubuntu`. Ubuntu 24.04 is the tested baseline.
 - Access to GitHub for plugin installation. The first WSL connection also needs access to GitHub, npm, and Ubuntu package repositories to prepare the Linux runtime.
 
 The default Desktop profile can set up WSL through the UI. You do not need to clone the repository in WSL, install pnpm in WSL, or edit the profile for this flow.
@@ -32,7 +32,7 @@ git+https://github.com/chinhnt2211/dsh-nexus.git#main
 
 ## Start a WSL session
 
-1. Open **New Session** and select the `nexus-wsl` preset.
+1. Open **New Session** and select **Remote development** (`nexus-wsl`).
 2. Open **Local machine**, select **WSL: Ubuntu-24.04**, and choose a Linux workspace directory.
 3. Click **Open**, then select your model and start the Session.
 
@@ -44,18 +44,24 @@ The first host selection prepares the runtime under `~/.local/share/dsh-nexus` i
 - **Uninstall.** Remove **DSH Nexus** in **Plugins**. Your Linux workspace and downloaded runtime remain on disk.
 - **Custom profiles.** Back up any overrides you added. An existing profile override for `nexus-wsl` still takes precedence over automatic discovery.
 
+## Browse WSL files in the right sidebar
+
+Add a Desktop Workspace using its Windows WSL share, for example `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Create a Session in that Workspace. Choose **Remote development** and select the same directory on the WSL host if you want Session tools to run in Linux. Open **Workspace files** in the right sidebar and click a file to preview it.
+
+Opening a text file in this setup was verified on Desktop rc.5. Selecting a WSL execution host alone leaves the Desktop Workspace file pane attached to the Windows workspace.
+
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | Plugin Manager cannot fetch the repository | Confirm that Desktop can reach GitHub. For a private repository, Windows Git must have access using its own credentials. |
-| No WSL host appears | Check that the bundle is enabled and that `wsl --list --quiet` in PowerShell lists `Ubuntu` or `Ubuntu-24.04`. For a custom name, use the [manual configuration guide](packages/dsh-remote-dev/README.md#manual-configuration). |
+| No WSL host appears | Check that the bundle is enabled and that `wsl --list --quiet` in PowerShell lists a distro whose name starts with `Ubuntu`. For a custom name, use the [manual configuration guide](packages/dsh-remote-dev/README.md#manual-configuration). |
 | The directory picker cannot connect | Check the distro version, Python 3, and network access from WSL. If the first setup is still downloading, retry the host after it finishes. |
 | The Session runs tools on Windows | Check the execution host shown in the Session and select `nexus-wsl` with a WSL host. |
 
 ## Scope
 
-Remote Development routes supported Session tools. Desktop's terminal, file tree, and diff remain local to Windows. Use trusted workspaces. DSH rc.5 does not forward sandbox policy to remote search. The Git installation flow and WSL directory selection were verified in a separate Windows Desktop test profile.
+Remote Development routes supported Session tools. Selecting a WSL execution host changes where Session tools run. The right-hand file pane, terminal, and diff still use the Desktop workspace. Use trusted workspaces. DSH rc.5 does not forward sandbox policy to remote search. The Git installation flow and WSL directory selection were verified in a separate Windows Desktop test profile.
 
 ## Develop and contribute
 

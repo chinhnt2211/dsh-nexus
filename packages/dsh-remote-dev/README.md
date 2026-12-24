@@ -16,11 +16,17 @@ In Windows Desktop, open **Plugins → Add plugin** and enter this Git package s
 git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
 ```
 
-Click **Install**, then **Enable now** if Desktop shows that button. In **New Session**, choose `nexus-wsl`, open **Local machine**, select **WSL: Ubuntu-24.04**, then select a Linux directory and click **Open**.
+Click **Install**, then **Enable now** if Desktop shows that button. In **New Session**, choose **Remote development** (`nexus-wsl`), open **Local machine**, select **WSL: Ubuntu-24.04**, then select a Linux directory and click **Open**.
 
-On a default Desktop profile the bundle includes the Execution Host picker. It detects installed distros named `Ubuntu` or `Ubuntu-24.04`. The distro must run Ubuntu 24.04 x86-64 with Python 3. The first connection prepares the runtime inside the selected distro and requires access to GitHub, npm and the Ubuntu repositories. If the picker times out during the initial download, wait for setup to finish and select the host again. Desktop uses Windows Git credentials if GitHub requires repository authentication.
+On a default Desktop profile the bundle includes the Execution Host picker. It detects registered distro names starting with `Ubuntu`. The distro must run Ubuntu 24.04 or newer on x86-64 with Python 3. Ubuntu 24.04 is the tested baseline. The first connection prepares the runtime inside the selected distro and requires access to GitHub, npm and the Ubuntu repositories. If the picker times out during the initial download, wait for setup to finish and select the host again. Desktop uses Windows Git credentials if GitHub requires repository authentication.
 
 A profile override created with earlier versions still takes precedence. To replace an installed version, remove it in **Plugins** and reinstall from the Git URL.
+
+## Browse WSL files in the right sidebar
+
+Add a Desktop Workspace using its Windows WSL share, for example `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Create a Session in that Workspace. Choose **Remote development** and select the same directory on the WSL host if you want Session tools to run in Linux. Open **Workspace files** in the right sidebar and click a file to preview it.
+
+Opening a text file in this setup was verified on Desktop rc.5. Selecting a WSL execution host alone leaves the Desktop Workspace file pane attached to the Windows workspace.
 
 ## Manual configuration
 
@@ -41,7 +47,7 @@ Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.ds
   config: {"hosts":[]}
 ```
 
-Keep the other profile entries. Reopen Desktop, start a **New Session**, select preset `nexus-wsl`, and use **Local machine → WSL: Ubuntu-24.04** to choose your Linux workspace.
+Keep the other profile entries. Reopen Desktop, start a **New Session**, select **Remote development** (`nexus-wsl`), and use **Local machine → WSL: Ubuntu-24.04** to choose your Linux workspace.
 
 ## Install from a local directory in Plugin Manager
 
@@ -61,7 +67,7 @@ Use this flow to add the WSL bundle to your existing Desktop profile. The first 
 
 2. Enable the built-in Execution Host picker once in your target profile. Fully quit Desktop, back up its profile `package.json`, then add `"@deepseek-ai/dsh-client-ui-exec-host"` once to the existing `dsh.profile.bundles` array. Keep all existing entries. The default profile file is `%USERPROFILE%\.dsh\profiles\desktop\package.json`. Use the corresponding profile path if you changed `DSH_HOME`. Reopen Desktop.
 3. In Desktop, open **Plugins → Add plugin**, paste the Windows directory printed in step 1 and select **Install**. The installed list shows **Remote Development**. Fully quit and reopen Desktop after installation so the execution host roster reloads.
-4. In **New Session**, select `nexus-wsl`, open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
+4. In **New Session**, select **Remote development** (`nexus-wsl`), open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
 
 To update, export to a new directory, uninstall the previous bundle from **Plugins**, and install from the new path. To remove WSL integration, uninstall **Remote Development**. The Linux runtime and workspace remain on disk.
 
@@ -76,7 +82,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 
 The launcher builds the bundle, prepares the Linux runtime and opens Desktop with a separate profile under `%LOCALAPPDATA%\DSH-Nexus\<distro>`. The first run needs GitHub and the Ubuntu package repositories. It does not use sudo. Use `--prepare-only` to prepare the profile without launching Desktop. Use `--profile` with a fresh Windows-mounted directory to try a different configuration or build.
 
-In **New Session**, choose `nexus-wsl`, open **Local machine**, then choose **WSL: Ubuntu-24.04** and the Linux directory. Desktop associates the chosen host and path with the Session.
+In **New Session**, choose **Remote development** (`nexus-wsl`), open **Local machine**, then choose **WSL: Ubuntu-24.04** and the Linux directory. Desktop associates the chosen host and path with the Session.
 
 ## Bundle configuration
 
@@ -95,7 +101,7 @@ The first command lists supported installed distro names. The second uses truste
 
 ## Scope and verification
 
-The bundle routes Session tools. Desktop terminal, file tree and diff remain local. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Local directory and Git HTTPS installation were verified in separate Windows Desktop profiles. After applying the profile override and restarting Desktop, the Git-installed bundle listed the WSL host. Registry installation has not been verified.
+The bundle routes Session tools. Selecting a WSL execution host changes where Session tools run. The right-hand file pane, terminal, and diff still use the Desktop workspace. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Local directory and Git HTTPS installation were verified in separate Windows Desktop profiles. After applying the profile override and restarting Desktop, the Git-installed bundle listed the WSL host. Registry installation has not been verified.
 
 ```sh
 pnpm test

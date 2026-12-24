@@ -13,7 +13,7 @@ DSH Nexus là bundle cài được trên DeepSeek Harness Desktop. Bạn quản 
 ## Yêu cầu
 
 - DeepSeek Harness Desktop **0.3.0-rc.5** trên Windows.
-- **Ubuntu 24.04 x86-64** đã cài trong WSL và có Python 3. Chế độ tự phát hiện nhận distro có tên `Ubuntu` hoặc `Ubuntu-24.04`.
+- **Ubuntu 24.04 trở lên trên x86-64** trong WSL, có Python 3. Chế độ tự phát hiện nhận tên distro bắt đầu bằng `Ubuntu`. Ubuntu 24.04 là bản đã kiểm thử.
 - Kết nối GitHub để cài plugin. Lần kết nối WSL đầu tiên cũng cần truy cập GitHub, npm và kho gói Ubuntu để chuẩn bị runtime Linux.
 
 Với profile Desktop mặc định, bạn có thể thiết lập WSL qua giao diện. Luồng này không yêu cầu clone repo trong WSL, cài pnpm trong WSL hay sửa profile.
@@ -32,7 +32,7 @@ git+https://github.com/chinhnt2211/dsh-nexus.git#main
 
 ## Mở Session trong WSL
 
-1. Mở **New Session** và chọn preset `nexus-wsl`.
+1. Mở **New Session** và chọn **Remote development** (`nexus-wsl`).
 2. Mở **Local machine**, chọn **WSL: Ubuntu-24.04** và chọn thư mục dự án Linux.
 3. Bấm **Open**, sau đó chọn model và bắt đầu Session.
 
@@ -44,18 +44,24 @@ Khi bạn chọn host lần đầu, plugin chuẩn bị runtime trong `~/.local/
 - **Gỡ cài đặt.** Gỡ **DSH Nexus** trong **Plugins**. Workspace và runtime đã tải vẫn nằm trên Linux.
 - **Profile tùy chỉnh.** Sao lưu các cấu hình bạn đã sửa. Nếu profile đã có mục ghi đè `nexus-wsl`, mục đó vẫn được ưu tiên hơn cơ chế tự phát hiện.
 
+## Xem file WSL trong bảng bên phải
+
+Trong Desktop, thêm Workspace bằng đường dẫn chia sẻ WSL của Windows, ví dụ `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Tạo Session trong Workspace đó. Nếu muốn công cụ chạy trong Linux, chọn **Remote development** và host WSL trỏ đến cùng thư mục Linux. Mở **Workspace files** ở bảng bên phải và bấm vào file để xem nội dung.
+
+Đã thử mở file văn bản trên Desktop rc.5 với Workspace đăng ký bằng đường dẫn này. Chỉ chọn Execution Host WSL trong một Workspace Windows sẽ không chuyển bảng file sang Linux.
+
 ## Xử lý lỗi
 
 | Hiện tượng | Cách kiểm tra |
 | --- | --- |
 | Plugin Manager không tải được repo | Kiểm tra Desktop có truy cập được GitHub. Với repo riêng tư, Git trên Windows cần có quyền truy cập bằng thông tin xác thực của máy. |
-| Không thấy host WSL | Kiểm tra bundle đã bật và chạy `wsl --list --quiet` trong PowerShell để xem có `Ubuntu` hoặc `Ubuntu-24.04` hay không. Nếu distro dùng tên khác, xem [hướng dẫn cấu hình thủ công](packages/dsh-remote-dev/README.md#manual-configuration). |
+| Không thấy host WSL | Kiểm tra bundle đã bật và chạy `wsl --list --quiet` trong PowerShell để xem có distro nào có tên bắt đầu bằng `Ubuntu` hay không. Nếu distro dùng tên khác, xem [hướng dẫn cấu hình thủ công](packages/dsh-remote-dev/README.md#manual-configuration). |
 | Bộ chọn thư mục không kết nối được | Kiểm tra phiên bản distro, Python 3 và kết nối mạng từ WSL. Nếu lần đầu vẫn đang tải, chọn lại host sau khi tải xong. |
-| Công cụ của Session vẫn chạy trên Windows | Kiểm tra host đang hiển thị trong Session và chọn preset `nexus-wsl` cùng một host WSL. |
+| Công cụ của Session vẫn chạy trên Windows | Kiểm tra host đang hiển thị trong Session và chọn **Remote development** (`nexus-wsl`) cùng một host WSL. |
 
 ## Phạm vi
 
-Remote Development chuyển các công cụ Session được hỗ trợ sang WSL. Terminal, cây thư mục và bảng diff của Desktop vẫn dùng Windows. Chỉ dùng với workspace tin cậy. DSH rc.5 chưa chuyển chính sách sandbox sang công cụ tìm kiếm từ xa. Luồng cài bằng Git URL và chọn thư mục WSL đã được thử trên một profile Desktop Windows riêng.
+Remote Development chuyển các công cụ Session được hỗ trợ sang WSL. Bảng file, terminal và diff vẫn dùng workspace của Desktop. Chỉ dùng với workspace tin cậy. DSH rc.5 chưa chuyển chính sách sandbox sang công cụ tìm kiếm từ xa. Luồng cài bằng Git URL và chọn thư mục WSL đã được thử trên một profile Desktop Windows riêng.
 
 ## Phát triển và đóng góp
 

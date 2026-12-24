@@ -17,6 +17,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: nexus-wsl
+        name: Remote development
+        description: Run Bash commands, read and edit files, and search code in the Linux workspace selected for this Session. Choose a WSL execution host before using tools.
         order: 99
         plugins:
           - id: tool-bash
