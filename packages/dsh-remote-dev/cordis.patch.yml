@@ -1,0 +1,19 @@
+- insert:
+    - id: nexus-wsl
+      name: dsh-remote-dev
+      config:
+        hosts: []
+    - id: preset-nexus-wsl
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: nexus-wsl
+        order: 99
+        plugins:
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false

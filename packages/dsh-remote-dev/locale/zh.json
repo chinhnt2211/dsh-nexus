@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "WSL 远程开发",
+    "description": "在已配置的 WSL 发行版中运行 DeepSeek Harness 会话工具。"
+  }
+}

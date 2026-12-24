@@ -1,0 +1,143 @@
+"""Prepare a private Ubuntu WSL execution host for DSH Desktop 0.3.0-rc.5."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+VERSION = "44.11.5"
+URL = f"https://github.com/electron/electron/releases/download/v{VERSION}/electron-v{VERSION}-linux-x64.zip"
+ZIP_SHA = "765b846228245704d7796aaa8621b753cc5bbb9aec8d7ccd32c5fc268aa0348a"
+DAEMON_SHA = "45702c15bfe16aff167f27abe5f6d41384142cf867b0f11899008c8f2ec2ebb0"
+DAEMON = Path(__file__).resolve().parent / "node_modules/@deepseek-ai/dsh-exec-host/lib/daemon.js"
+PACKAGES = ["ripgrep", "bubblewrap", "libnspr4", "libnss3", "libasound2t64"]
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def manifest(base):
+    files = {}
+    for path in base.rglob("*"):
+        if path == base / "manifest.json":
+            continue
+        if path.is_symlink():
+            value = "link:" + os.readlink(path)
+        elif path.is_file():
+            value = digest(path)
+        else:
+            continue
+        files[str(path.relative_to(base))] = value
+    return files
+
+
+def smoke(base):
+    for tool in ("bwrap", "rg"):
+        subprocess.run([base / "deps/usr/bin" / tool, "--version"], check=True,
+                       stdout=subprocess.DEVNULL, timeout=10)
+    version = subprocess.check_output(
+        [base / "launch", "-p", "process.versions.electron"], text=True,
+        env={"PATH": "/usr/bin:/bin", "ELECTRON_RUN_AS_NODE": "1"}, timeout=15)
+    if version.strip() != VERSION:
+        raise ValueError("Unexpected Electron version")
+
+
+def prepare(base, downloads, archive):
+    shutil.copyfile(DAEMON, base / "desktop-daemon.mjs")
+    if digest(base / "desktop-daemon.mjs") != DAEMON_SHA:
+        raise ValueError("Expected the DSH rc.5 daemon. Check the frozen pnpm installation.")
+    if archive is None:
+        archive = downloads / "electron.zip"
+        with urllib.request.urlopen(URL, timeout=120) as response, archive.open("wb") as out:
+            shutil.copyfileobj(response, out)
+    with archive.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != ZIP_SHA:
+            raise ValueError("Electron ZIP SHA256 mismatch")
+        with zipfile.ZipFile(stream) as package:
+            package.extractall(base / "electron")
+    (base / "electron/electron").chmod(0o700)
+    subprocess.run(["apt-get", "download", *PACKAGES], cwd=downloads,
+                   stdout=sys.stderr, check=True, timeout=300)
+    for deb in downloads.glob("*.deb"):
+        subprocess.run(["dpkg-deb", "-x", deb, base / "deps"], check=True, stdout=sys.stderr)
+    launcher = base / "launch"
+    launcher.write_text("""#!/bin/sh
+dir=${0%/*}
+export LD_LIBRARY_PATH="$dir/deps/usr/lib/x86_64-linux-gnu"
+exec "$dir/electron/electron" "$@"
+""")
+    launcher.chmod(0o700)
+    smoke(base)
+    (base / "manifest.json").write_text(json.dumps(manifest(base), sort_keys=True))
+
+
+def install(root, archive):
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if root.stat().st_uid != os.getuid() or root.stat().st_mode & 0o022:
+        raise ValueError("Use a private runtime root owned by the current user")
+    target = root / f"rc5-{VERSION}"
+    if not target.exists():
+        with tempfile.TemporaryDirectory(dir=root) as temp:
+            work = Path(temp)
+            base = work / "runtime"
+            base.mkdir(mode=0o700)
+            prepare(base, work, archive)
+            try:
+                base.rename(target)
+                return target
+            except OSError:
+                if not target.exists():
+                    raise
+    if target.is_symlink() or target.stat().st_uid != os.getuid() or target.stat().st_mode & 0o077:
+        raise ValueError("Unsafe runtime directory")
+    files = manifest(target)
+    if files.get("desktop-daemon.mjs") != DAEMON_SHA or files != json.loads((target / "manifest.json").read_text()):
+        raise ValueError("Runtime manifest mismatch. Choose a new private --root.")
+    smoke(target)
+    return target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workspace", type=Path)
+    parser.add_argument("--root", type=Path, default=Path.home() / ".local/share/dsh-nexus")
+    parser.add_argument("--electron-zip", type=Path)
+    args = parser.parse_args()
+    distro = os.environ.get("WSL_DISTRO_NAME", "")
+    release = platform.freedesktop_os_release()
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", distro):
+        parser.error("Run in WSL with a supported distro name")
+    if platform.machine() != "x86_64" or (release["ID"], release["VERSION_ID"]) != ("ubuntu", "24.04"):
+        parser.error("Requires Ubuntu 24.04 amd64")
+    if not args.workspace.is_absolute() or not args.workspace.is_dir():
+        parser.error("Expected an existing absolute workspace directory")
+    cwd, root = args.workspace.resolve(), args.root.resolve()
+    if root.is_relative_to(cwd) or cwd.is_relative_to(root):
+        parser.error("Keep the runtime and workspace in separate directories")
+    if ":" in str(root) or re.search(r"[\r\n]", str(root) + str(cwd)):
+        parser.error("Unsupported path")
+    base = install(root, args.electron_zip)
+    tools = base / "deps/usr/bin"
+    print(json.dumps({"hosts": [{
+        "distro": distro, "cwd": str(cwd), "electron": True,
+        "runtime": str(base / "launch"), "daemon": str(base / "desktop-daemon.mjs"),
+        "ripgrep": str(tools / "rg"), "path": f"{tools}:/usr/bin:/bin",
+    }]}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+        sys.exit(f"Bootstrap failed: {error}")
