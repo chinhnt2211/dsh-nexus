@@ -10,7 +10,7 @@ export function installedUbuntu() {
         const output = execFileSync(wslExecutable(), ['--list', '--quiet'], {
             windowsHide: true, timeout: 5000, maxBuffer: 64 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
         });
-        return discover(output).filter(name => /^ubuntu(?:-24\.04)?$/i.test(name));
+        return discover(output).filter(name => /^ubuntu/i.test(name));
     }
     catch {
         return [];
@@ -26,7 +26,7 @@ function provision(distro, signal) {
             windowsHide: true, signal, timeout: 300_000, maxBuffer: 64 * 1024,
         }, (error, output) => {
             if (error) {
-                reject(new Error(`WSL ${distro}: setup failed. Check Ubuntu 24.04 x86-64 and network access.`));
+                reject(new Error(`WSL ${distro}: setup failed. Check Ubuntu 24.04 or newer on x86-64 and network access.`));
                 return;
             }
             try {

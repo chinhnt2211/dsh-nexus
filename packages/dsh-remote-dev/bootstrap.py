@@ -25,7 +25,17 @@ DAEMON = (
     else Path(__file__).resolve().parent / "node_modules/@deepseek-ai/dsh-exec-host/lib/daemon.js"
 )
 DAEMON_ARCHIVE = "https://registry.npmjs.org/@deepseek-ai/dsh-exec-host/-/dsh-exec-host-0.3.0-rc.5.tgz"
-PACKAGES = ["ripgrep", "bubblewrap", "libnspr4", "libnss3", "libasound2t64"]
+PACKAGES = ["ripgrep", "bubblewrap", "libnspr4", "libnss3"]
+
+
+def alsa_package():
+    for package in ("libasound2t64", "libasound2"):
+        policy = subprocess.check_output(["apt-cache", "policy", package], text=True,
+                                         env={**os.environ, "LC_ALL": "C"}, timeout=15)
+        if any(line.strip().startswith("Candidate: ") and not line.endswith("(none)")
+               for line in policy.splitlines()):
+            return package
+    raise ValueError("No installable ALSA library found in the Ubuntu APT package lists")
 
 
 def digest(path):
@@ -95,7 +105,7 @@ def prepare(base, downloads, archive):
         with zipfile.ZipFile(stream) as package:
             package.extractall(base / "electron")
     (base / "electron/electron").chmod(0o700)
-    subprocess.run(["apt-get", "download", *PACKAGES], cwd=downloads,
+    subprocess.run(["apt-get", "download", *PACKAGES, alsa_package()], cwd=downloads,
                    stdout=sys.stderr, check=True, timeout=300)
     for deb in downloads.glob("*.deb"):
         subprocess.run(["dpkg-deb", "-x", deb, base / "deps"], check=True, stdout=sys.stderr)
@@ -146,8 +156,10 @@ def main():
     release = platform.freedesktop_os_release()
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", distro):
         parser.error("Run in WSL with a supported distro name")
-    if platform.machine() != "x86_64" or (release["ID"], release["VERSION_ID"]) != ("ubuntu", "24.04"):
-        parser.error("Requires Ubuntu 24.04 amd64")
+    version = re.fullmatch(r"(\d+)\.(\d+)", release.get("VERSION_ID", ""))
+    if (platform.machine() != "x86_64" or release.get("ID") != "ubuntu"
+            or not version or tuple(map(int, version.groups())) < (24, 4)):
+        parser.error("Requires Ubuntu 24.04 or newer on x86-64")
     if not args.workspace.is_absolute() or not args.workspace.is_dir():
         parser.error("Expected an existing absolute workspace directory")
     cwd, root = args.workspace.resolve(), args.root.resolve()
