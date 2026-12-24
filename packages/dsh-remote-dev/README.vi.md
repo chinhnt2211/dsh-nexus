@@ -12,7 +12,7 @@
    git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
    ```
 
-2. Vào **New Session**, chọn **Remote development** (`nexus-wsl`). Mở **Local machine**, chọn **WSL: Ubuntu-24.04**, rồi chọn thư mục Linux và bấm **Open**.
+2. Vào **New Session**, chọn **Remote development** (`nexus-remote-dev`). Mở **Local machine**, chọn **WSL: Ubuntu-24.04**, rồi chọn thư mục Linux và bấm **Open**.
 
 Với profile mặc định, tất cả thao tác trên đều thực hiện trong Desktop. Adapter tích hợp bộ chọn Execution Host và tự phát hiện tên distro bắt đầu bằng `Ubuntu`. Distro cần Ubuntu 24.04 trở lên trên x86-64, Python 3 và kết nối mạng cho lần đầu. Ubuntu 24.04 là bản đã kiểm thử. Khi bạn chọn host, adapter chuẩn bị runtime dưới `~/.local/share/dsh-nexus` trong distro. Nếu bộ chọn thư mục hết thời gian chờ, đợi quá trình tải hoàn tất rồi chọn lại host.
 

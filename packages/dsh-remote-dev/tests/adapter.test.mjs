@@ -50,9 +50,9 @@ test('Nexus requires a configured WSL target and preserves other policy decision
   const check = async (preset,id) => (await ctx.policy({
     agent: {ctx:{preset}}, host: id && {id},
   }, async () => ({kind:'ask'}))).kind
-  assert.equal(await check('nexus-wsl'), 'deny')
-  assert.equal(await check('nexus-wsl','other'), 'deny')
-  assert.equal(await check('nexus-wsl','wsl-ubuntu-24.04'), 'ask')
+  assert.equal(await check('nexus-remote-dev'), 'deny')
+  assert.equal(await check('nexus-remote-dev','other'), 'deny')
+  assert.equal(await check('nexus-remote-dev','wsl-ubuntu-24.04'), 'ask')
   assert.equal(await check('standard'), 'ask')
 })
 

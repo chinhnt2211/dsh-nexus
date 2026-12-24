@@ -32,7 +32,7 @@ git+https://github.com/chinhnt2211/dsh-nexus.git#main
 
 ## Start a WSL session
 
-1. Open **New Session** and select **Remote development** (`nexus-wsl`).
+1. Open **New Session** and select **Remote development** (`nexus-remote-dev`).
 2. Open **Local machine**, select **WSL: Ubuntu-24.04**, and choose a Linux workspace directory.
 3. Click **Open**, then select your model and start the Session.
 
@@ -57,7 +57,7 @@ Opening a text file in this setup was verified on Desktop rc.5. Selecting a WSL 
 | Plugin Manager cannot fetch the repository | Confirm that Desktop can reach GitHub. For a private repository, Windows Git must have access using its own credentials. |
 | No WSL host appears | Check that the bundle is enabled and that `wsl --list --quiet` in PowerShell lists a distro whose name starts with `Ubuntu`. For a custom name, use the [manual configuration guide](packages/dsh-remote-dev/README.md#manual-configuration). |
 | The directory picker cannot connect | Check the distro version, Python 3, and network access from WSL. If the first setup is still downloading, retry the host after it finishes. |
-| The Session runs tools on Windows | Check the execution host shown in the Session and select `nexus-wsl` with a WSL host. |
+| The Session runs tools on Windows | Check the execution host shown in the Session and select **Remote development** (`nexus-remote-dev`) with a WSL host. |
 
 ## Scope
 

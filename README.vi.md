@@ -32,7 +32,7 @@ git+https://github.com/chinhnt2211/dsh-nexus.git#main
 
 ## Mở Session trong WSL
 
-1. Mở **New Session** và chọn **Remote development** (`nexus-wsl`).
+1. Mở **New Session** và chọn **Remote development** (`nexus-remote-dev`).
 2. Mở **Local machine**, chọn **WSL: Ubuntu-24.04** và chọn thư mục dự án Linux.
 3. Bấm **Open**, sau đó chọn model và bắt đầu Session.
 
@@ -57,7 +57,7 @@ Trong Desktop, thêm Workspace bằng đường dẫn chia sẻ WSL của Window
 | Plugin Manager không tải được repo | Kiểm tra Desktop có truy cập được GitHub. Với repo riêng tư, Git trên Windows cần có quyền truy cập bằng thông tin xác thực của máy. |
 | Không thấy host WSL | Kiểm tra bundle đã bật và chạy `wsl --list --quiet` trong PowerShell để xem có distro nào có tên bắt đầu bằng `Ubuntu` hay không. Nếu distro dùng tên khác, xem [hướng dẫn cấu hình thủ công](packages/dsh-remote-dev/README.md#manual-configuration). |
 | Bộ chọn thư mục không kết nối được | Kiểm tra phiên bản distro, Python 3 và kết nối mạng từ WSL. Nếu lần đầu vẫn đang tải, chọn lại host sau khi tải xong. |
-| Công cụ của Session vẫn chạy trên Windows | Kiểm tra host đang hiển thị trong Session và chọn **Remote development** (`nexus-wsl`) cùng một host WSL. |
+| Công cụ của Session vẫn chạy trên Windows | Kiểm tra host đang hiển thị trong Session và chọn **Remote development** (`nexus-remote-dev`) cùng một host WSL. |
 
 ## Phạm vi
 

@@ -20,7 +20,7 @@ export function apply(ctx: Context, config: { hosts: WslHost[], autoWsl?: boolea
     return [{ handle: ctx.execHosts.handle(id), distro }]
   }) : []
   ctx.on('tools/pre-execute', async (exec, next) => {
-    if (exec.agent && ctx.agentPresets.composedPreset(exec.agent.ctx) === 'nexus-wsl'
+    if (exec.agent && ctx.agentPresets.composedPreset(exec.agent.ctx) === 'nexus-remote-dev'
         && (!exec.host || !seen.has(exec.host.id))) {
       return { kind: 'deny', reason: 'Select a configured WSL host before using Nexus WSL tools.' }
     }

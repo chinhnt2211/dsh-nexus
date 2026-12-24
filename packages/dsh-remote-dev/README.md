@@ -2,7 +2,7 @@
 
 [Tiếng Việt](README.vi.md)
 
-`dsh-remote-dev` is a host-only DeepSeek Harness bundle. It registers configured WSL distributions as Execution Hosts and adds the `nexus-wsl` preset for Bash, file editing and search.
+`dsh-remote-dev` is a host-only DeepSeek Harness bundle. It registers configured WSL distributions as Execution Hosts and adds the `nexus-remote-dev` preset for Bash, file editing and search.
 
 ## Compatibility
 
@@ -16,7 +16,7 @@ In Windows Desktop, open **Plugins → Add plugin** and enter this Git package s
 git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
 ```
 
-Click **Install**, then **Enable now** if Desktop shows that button. In **New Session**, choose **Remote development** (`nexus-wsl`), open **Local machine**, select **WSL: Ubuntu-24.04**, then select a Linux directory and click **Open**.
+Click **Install**, then **Enable now** if Desktop shows that button. In **New Session**, choose **Remote development** (`nexus-remote-dev`), open **Local machine**, select **WSL: Ubuntu-24.04**, then select a Linux directory and click **Open**.
 
 On a default Desktop profile the bundle includes the Execution Host picker. It detects registered distro names starting with `Ubuntu`. The distro must run Ubuntu 24.04 or newer on x86-64 with Python 3. Ubuntu 24.04 is the tested baseline. The first connection prepares the runtime inside the selected distro and requires access to GitHub, npm and the Ubuntu repositories. If the picker times out during the initial download, wait for setup to finish and select the host again. Desktop uses Windows Git credentials if GitHub requires repository authentication.
 
@@ -47,7 +47,7 @@ Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.ds
   config: {"hosts":[]}
 ```
 
-Keep the other profile entries. Reopen Desktop, start a **New Session**, select **Remote development** (`nexus-wsl`), and use **Local machine → WSL: Ubuntu-24.04** to choose your Linux workspace.
+Keep the other profile entries. Reopen Desktop, start a **New Session**, select **Remote development** (`nexus-remote-dev`), and use **Local machine → WSL: Ubuntu-24.04** to choose your Linux workspace.
 
 ## Install from a local directory in Plugin Manager
 
@@ -67,7 +67,7 @@ Use this flow to add the WSL bundle to your existing Desktop profile. The first 
 
 2. Enable the built-in Execution Host picker once in your target profile. Fully quit Desktop, back up its profile `package.json`, then add `"@deepseek-ai/dsh-client-ui-exec-host"` once to the existing `dsh.profile.bundles` array. Keep all existing entries. The default profile file is `%USERPROFILE%\.dsh\profiles\desktop\package.json`. Use the corresponding profile path if you changed `DSH_HOME`. Reopen Desktop.
 3. In Desktop, open **Plugins → Add plugin**, paste the Windows directory printed in step 1 and select **Install**. The installed list shows **Remote Development**. Fully quit and reopen Desktop after installation so the execution host roster reloads.
-4. In **New Session**, select **Remote development** (`nexus-wsl`), open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
+4. In **New Session**, select **Remote development** (`nexus-remote-dev`), open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
 
 To update, export to a new directory, uninstall the previous bundle from **Plugins**, and install from the new path. To remove WSL integration, uninstall **Remote Development**. The Linux runtime and workspace remain on disk.
 
@@ -82,11 +82,11 @@ pnpm install --frozen-lockfile --ignore-scripts
 
 The launcher builds the bundle, prepares the Linux runtime and opens Desktop with a separate profile under `%LOCALAPPDATA%\DSH-Nexus\<distro>`. The first run needs GitHub and the Ubuntu package repositories. It does not use sudo. Use `--prepare-only` to prepare the profile without launching Desktop. Use `--profile` with a fresh Windows-mounted directory to try a different configuration or build.
 
-In **New Session**, choose **Remote development** (`nexus-wsl`), open **Local machine**, then choose **WSL: Ubuntu-24.04** and the Linux directory. Desktop associates the chosen host and path with the Session.
+In **New Session**, choose **Remote development** (`nexus-remote-dev`), open **Local machine**, then choose **WSL: Ubuntu-24.04** and the Linux directory. Desktop associates the chosen host and path with the Session.
 
 ## Bundle configuration
 
-The manifest declares `dsh.bundle.patch`. The patch installs a Host plugin and the `nexus-wsl` preset. The host list starts empty. The separate profile enables DSH's bundled `@deepseek-ai/dsh-client-ui-exec-host` for the picker.
+The manifest declares `dsh.bundle.patch`. The patch installs a Host plugin and the `nexus-remote-dev` preset. The host list starts empty. The separate profile enables DSH's bundled `@deepseek-ai/dsh-client-ui-exec-host` for the picker.
 
 For manual configuration, run `/usr/bin/python3 bootstrap.py /absolute/workspace` in WSL. Copy its JSON into the `config` field of the `nexus-wsl` plugin row in the test profile's patch. Each entry specifies a distro, initial directory, runtime, daemon, ripgrep, PATH and whether the runtime is Electron. Keep the runtime and its files outside Agent-writable directories.
 

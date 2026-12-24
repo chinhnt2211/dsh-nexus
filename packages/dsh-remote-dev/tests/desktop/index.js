@@ -22,7 +22,7 @@ export function apply(ctx) {
 }
 
 async function verify(ctx, host, cwd) {
-  const { sessionId } = await ctx.sessionController.create({ agentPreset: 'nexus-wsl' })
+  const { sessionId } = await ctx.sessionController.create({ agentPreset: 'nexus-remote-dev' })
   const agent = ctx.agents.get(sessionId)
   assert.ok(agent)
   async function call(name, args, denied = false) {
