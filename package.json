@@ -9,6 +9,8 @@
     "locale/*.json",
     "packages/dsh-remote-dev/lib",
     "packages/dsh-remote-dev/bootstrap.py",
+    "packages/dsh-remote-dev/README.md",
+    "packages/dsh-remote-dev/README.vi.md",
     "packages/dsh-remote-dev/locale/*.json",
     "packages/dsh-remote-dev/icon.svg"
   ],

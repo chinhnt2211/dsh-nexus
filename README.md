@@ -20,4 +20,4 @@ Khi Nexus bổ sung hoặc phát hành phiên bản mới của plugin con, cậ
 
 ## Thêm plugin vào bản phân phối
 
-Giữ plugin mới trong thư mục riêng dưới `packages/` và giữ luồng cài độc lập khi cần. Khi đưa plugin vào Nexus, khai báo module và tài nguyên của plugin trong manifest gốc rồi thêm patch của nó vào luồng tạo patch tổng. Build, kiểm tra gói và nâng phiên bản `dsh-nexus` cùng thay đổi trước khi phát hành.
+Giữ plugin mới trong thư mục riêng dưới `packages/` và giữ luồng cài độc lập khi cần. Khi đưa plugin vào Nexus, khai báo module và tài nguyên của plugin trong manifest gốc rồi thêm patch của nó vào `scripts/sync-bundle.mjs`. Build plugin, chạy `npm run sync:bundle` và `npm run check:bundle`, kiểm tra danh sách file đóng gói bằng `npm pack --dry-run`, rồi nâng phiên bản `dsh-nexus` trước khi phát hành.
