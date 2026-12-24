@@ -1,8 +1,18 @@
 - insert:
+    - id: nexus-exec-host
+      name: '@deepseek-ai/dsh-exec-host'
+      disabled: !!js "ctx.get('profileContext')?.startedBundles.includes('@deepseek-ai/dsh-client-ui-exec-host') ?? false"
+    - id: nexus-tool-exec-host
+      name: '@deepseek-ai/dsh-tool-exec-host'
+      disabled: !!js "ctx.get('profileContext')?.startedBundles.includes('@deepseek-ai/dsh-client-ui-exec-host') ?? false"
+    - id: nexus-client-ui-exec-host
+      name: '@deepseek-ai/dsh-client-ui-exec-host'
+      disabled: !!js "ctx.get('profileContext')?.startedBundles.includes('@deepseek-ai/dsh-client-ui-exec-host') ?? false"
     - id: nexus-wsl
       name: dsh-remote-dev
       config:
         hosts: []
+        autoWsl: true
     - id: preset-nexus-wsl
       name: '@deepseek-ai/dsh-agent-preset'
       config:

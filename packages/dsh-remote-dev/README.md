@@ -16,7 +16,15 @@ In Windows Desktop, open **Plugins → Add plugin** and enter this Git package s
 git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
 ```
 
-Desktop uses Windows Git credentials if GitHub requires authentication. For an SSH setup on Windows, replace the URL prefix with `git+ssh://git@github.com/` and retain the repository path and fragment. The Git package includes the prebuilt adapter. When changing the adapter source, run `pnpm run build` and commit the updated files in `lib/` with the source. It does not contain a machine-specific WSL runtime or workspace path.
+Click **Install**, then **Enable now** if Desktop shows that button. In **New Session**, choose `nexus-wsl`, open **Local machine**, select **WSL: Ubuntu-24.04**, then select a Linux directory and click **Open**.
+
+On a default Desktop profile the bundle includes the Execution Host picker. It detects installed distros named `Ubuntu` or `Ubuntu-24.04`. The distro must run Ubuntu 24.04 x86-64 with Python 3. The first connection prepares the runtime inside the selected distro and requires access to GitHub, npm and the Ubuntu repositories. If the picker times out during the initial download, wait for setup to finish and select the host again. Desktop uses Windows Git credentials if GitHub requires repository authentication.
+
+A profile override created with earlier versions still takes precedence. To replace an installed version, remove it in **Plugins** and reinstall from the Git URL.
+
+## Manual configuration
+
+Use this flow for a custom distro name or runtime. The bundle normally provides the picker, so a new profile needs no manifest edit.
 
 Prepare the runtime once inside Ubuntu WSL using the installed bundle. Set the path to match your Windows account and Desktop profile. Replace the last argument with an existing Linux workspace.
 
@@ -26,7 +34,7 @@ Prepare the runtime once inside Ubuntu WSL using the installed bundle. Set the p
 
 The script downloads the pinned runtime and daemon and prints the host configuration. This step needs network access on the first run and requires no WSL checkout or pnpm installation.
 
-Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.dsh\profiles\desktop`), add `"@deepseek-ai/dsh-client-ui-exec-host"` to the existing `dsh.profile.bundles` array in `package.json` if missing. In the same directory, add this entry to `cordis.patch.yml`, or update the existing `nexus-wsl` entry. Replace the entire placeholder JSON object with the one-line JSON printed by bootstrap.
+Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.dsh\profiles\desktop`), add this entry to `cordis.patch.yml`, or update the existing `nexus-wsl` entry. Replace the entire placeholder JSON object with the one-line JSON printed by bootstrap.
 
 ```yaml
 - id: nexus-wsl

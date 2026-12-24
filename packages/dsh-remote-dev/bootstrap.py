@@ -20,7 +20,10 @@ VERSION = "44.11.5"
 URL = f"https://github.com/electron/electron/releases/download/v{VERSION}/electron-v{VERSION}-linux-x64.zip"
 ZIP_SHA = "765b846228245704d7796aaa8621b753cc5bbb9aec8d7ccd32c5fc268aa0348a"
 DAEMON_SHA = "45702c15bfe16aff167f27abe5f6d41384142cf867b0f11899008c8f2ec2ebb0"
-DAEMON = Path(__file__).resolve().parent / "node_modules/@deepseek-ai/dsh-exec-host/lib/daemon.js"
+DAEMON = (
+    None if globals().get("__file__") in (None, "<stdin>")
+    else Path(__file__).resolve().parent / "node_modules/@deepseek-ai/dsh-exec-host/lib/daemon.js"
+)
 DAEMON_ARCHIVE = "https://registry.npmjs.org/@deepseek-ai/dsh-exec-host/-/dsh-exec-host-0.3.0-rc.5.tgz"
 PACKAGES = ["ripgrep", "bubblewrap", "libnspr4", "libnss3", "libasound2t64"]
 
@@ -57,7 +60,7 @@ def smoke(base):
 
 
 def prepare_daemon(destination):
-    if DAEMON.is_file():
+    if DAEMON is not None and DAEMON.is_file():
         shutil.copyfile(DAEMON, destination)
     else:
         limit = 8 * 1024 * 1024
