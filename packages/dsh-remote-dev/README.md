@@ -6,7 +6,57 @@
 
 Tested with DeepSeek Harness Desktop **0.3.0-rc.5** on Windows and Ubuntu **24.04 x86-64** in WSL. The bootstrap uses Linux Electron **44.11.5** to match the Desktop runtime and DSH's V8-based protocol.
 
-## Open a Nexus profile
+## Install from Git in Plugin Manager
+
+In Windows Desktop, open **Plugins → Add plugin** and enter this Git package specification.
+
+```text
+git+https://github.com/chinhnt2211/dsh-nexus.git#main&path:packages/dsh-remote-dev
+```
+
+Desktop uses Windows Git credentials if GitHub requires authentication. For an SSH setup on Windows, replace the URL prefix with `git+ssh://git@github.com/` and retain the repository path and fragment. The Git package includes the prebuilt adapter. It does not contain a machine-specific WSL runtime or workspace path.
+
+Prepare the runtime inside Ubuntu WSL using a checkout of the repository. Replace the workspace path with an existing Linux directory.
+
+```sh
+git clone git@github.com:chinhnt2211/dsh-nexus.git
+cd dsh-nexus/packages/dsh-remote-dev
+pnpm install --frozen-lockfile --ignore-scripts
+/usr/bin/python3 bootstrap.py "$HOME/dev/my-project"
+```
+
+Fully quit Desktop. In the target profile directory (normally `%USERPROFILE%\.dsh\profiles\desktop`), add `"@deepseek-ai/dsh-client-ui-exec-host"` to the existing `dsh.profile.bundles` array in `package.json` if missing. In the same directory, add this entry to `cordis.patch.yml`, or update the existing `nexus-wsl` entry. Replace the entire placeholder JSON object with the one-line JSON printed by bootstrap.
+
+```yaml
+- id: nexus-wsl
+  config: {"hosts":[]}
+```
+
+Keep the other profile entries. Reopen Desktop, start a **New Session**, select preset `nexus-wsl`, and use **Local machine → WSL: Ubuntu-24.04** to choose your Linux workspace.
+
+## Install from a local directory in Plugin Manager
+
+Use this flow to add the WSL bundle to your existing Desktop profile. The first run needs Node.js, pnpm, Python 3.12, WSL interop, and access to GitHub and the Ubuntu package repositories.
+
+1. In Ubuntu WSL, clone the repo and enter the package directory. Replace `<WindowsUser>` with your Windows account folder name and use an existing absolute Linux workspace path.
+
+   ```sh
+   git clone git@github.com:chinhnt2211/dsh-nexus.git
+   cd dsh-nexus/packages/dsh-remote-dev
+   pnpm install --frozen-lockfile --ignore-scripts
+   /usr/bin/python3 desktop.py "$HOME/dev/my-project" \
+     --export-bundle "/mnt/c/Users/<WindowsUser>/DSH-Nexus/remote-dev"
+   ```
+
+   The command builds the plugin, prepares the WSL runtime and prints the Windows path to a configured standalone bundle. It does not launch Desktop or edit its profile. Keep the exported directory in place because Plugin Manager links it. Export again to a new directory when updating the build or switching the configured workspace.
+
+2. Enable the built-in Execution Host picker once in your target profile. Fully quit Desktop, back up its profile `package.json`, then add `"@deepseek-ai/dsh-client-ui-exec-host"` once to the existing `dsh.profile.bundles` array. Keep all existing entries. The default profile file is `%USERPROFILE%\.dsh\profiles\desktop\package.json`. Use the corresponding profile path if you changed `DSH_HOME`. Reopen Desktop.
+3. In Desktop, open **Plugins → Add plugin**, paste the Windows directory printed in step 1 and select **Install**. The installed list shows **WSL remote development**. Fully quit and reopen Desktop after installation so the execution host roster reloads.
+4. In **New Session**, select `nexus-wsl`, open **Local machine**, select **WSL: Ubuntu-24.04**, and choose the Linux workspace. Select your model to start working.
+
+To update, export to a new directory, uninstall the previous bundle from **Plugins**, and install from the new path. To remove WSL integration, uninstall **WSL remote development**. The Linux runtime and workspace remain on disk.
+
+## Alternative setup with a separate profile
 
 Clone the project and run the following from this package directory inside Ubuntu WSL. Use an existing absolute project path.
 
@@ -36,7 +86,7 @@ The first command lists supported installed distro names. The second uses truste
 
 ## Scope and verification
 
-The bundle routes Session tools. Desktop terminal, file tree and diff remain local. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Plugin Manager installation and live model requests have not been verified.
+The bundle routes Session tools. Desktop terminal, file tree and diff remain local. Use trusted workspaces. The preset's routing guard rejects tool calls without a configured host. DSH rc.5 does not forward sandbox policy to remote search. Local directory installation and host listing were verified on Windows Desktop using a separate test profile. Git URL and registry installation have not been verified.
 
 ```sh
 pnpm test

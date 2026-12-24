@@ -3,10 +3,24 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from desktop import prepare, profile_files
+from desktop import bundle_files, prepare, profile_files
 
 
 class DesktopTests(unittest.TestCase):
+    def test_export_is_standalone(self):
+        hosts = [{"distro": "Ubuntu-24.04", "cwd": "/home/dev/work"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "WSL bundle"
+            files = bundle_files({"hosts": hosts})
+            prepare(bundle, files, "--export-bundle")
+            prepare(bundle, files, "--export-bundle")
+            manifest = json.loads((bundle / "package.json").read_text())
+            patch = bundle / manifest["dsh"]["bundle"]["patch"]
+            self.assertIn("hosts: " + json.dumps(hosts), patch.read_text())
+            for file in ("lib/index.js", "README.md", "icon.svg", "locale/en.json"):
+                self.assertTrue((bundle / file).is_file())
+            self.assertFalse((bundle / "home").exists())
+
     def test_isolated_profile(self):
         config = {"hosts": [{"distro": "Ubuntu-24.04", "cwd": "/home/dev/a # b"}]}
         with tempfile.TemporaryDirectory() as tmp:
