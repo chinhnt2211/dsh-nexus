@@ -1,0 +1,36 @@
+{
+  "name": "dsh-nexus",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "DSH Nexus plugins for DeepSeek Harness.",
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "packages/dsh-remote-dev/lib",
+    "packages/dsh-remote-dev/bootstrap.py",
+    "packages/dsh-remote-dev/locale/*.json",
+    "packages/dsh-remote-dev/icon.svg"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./remote-dev": "./packages/dsh-remote-dev/lib/index.js",
+    "./remote-dev/locale/*.json": "./packages/dsh-remote-dev/locale/*.json",
+    "./remote-dev/icon": "./packages/dsh-remote-dev/icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": ["win32"]
+    }
+  },
+  "engines": {
+    "dsh": "0.3.0-rc.5"
+  },
+  "scripts": {
+    "sync:bundle": "node scripts/sync-bundle.mjs",
+    "check:bundle": "node scripts/sync-bundle.mjs --check"
+  }
+}

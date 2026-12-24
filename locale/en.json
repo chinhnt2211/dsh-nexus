@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Nexus",
+    "description": "Install the Nexus plugin collection. It currently includes Remote Development for WSL."
+  }
+}

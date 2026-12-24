@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Nexus",
+    "description": "安装 Nexus 插件集合。当前版本包含 WSL 远程开发。"
+  }
+}
