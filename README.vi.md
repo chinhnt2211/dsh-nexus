@@ -44,6 +44,10 @@ Khi bạn chọn host lần đầu, plugin chuẩn bị runtime trong `~/.local/
 - **Gỡ cài đặt.** Gỡ **DSH Nexus** trong **Plugins**. Workspace và runtime đã tải vẫn nằm trên Linux.
 - **Profile tùy chỉnh.** Sao lưu các cấu hình bạn đã sửa. ID preset là `nexus-remote-dev`. Mục `nexus-wsl` trong `cordis.patch.yml` cấu hình nhà cung cấp host WSL và vẫn được ưu tiên hơn cơ chế tự phát hiện.
 
+## Tạo Workspace WSL
+
+Trong hàng Workspaces, bấm biểu tượng đám mây cạnh **Add workspace** để mở **Add remote workspace**, chọn distro WSL, duyệt đến thư mục dự án rồi bấm **Create workspace**. Nexus lưu đường dẫn chia sẻ của Windows để DSH có thể mở cây thư mục, rồi mở Session **Remote development** mới trong Workspace đó. WSL là môi trường được hỗ trợ trong bộ chọn này.
+
 ## Xem file WSL trong bảng bên phải
 
 Trong Desktop, thêm Workspace bằng đường dẫn chia sẻ WSL của Windows, ví dụ `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Tạo Session trong Workspace đó. Nếu muốn công cụ chạy trong Linux, chọn **Remote development** và host WSL trỏ đến cùng thư mục Linux. Mở **Workspace files** ở bảng bên phải và bấm vào file để xem nội dung.
@@ -54,10 +58,14 @@ Khi một Session mới khởi tạo với preset **Remote development** trong W
 
 ## Mở Bash trong thư mục WSL
 
-Nếu **New terminal** hiển thị shell Windows, hãy chọn **PowerShell** rồi chạy lệnh dưới đây. Thay tên distro và đường dẫn theo bộ chọn host của Session. Dùng `pwd` để kiểm tra thư mục và `exit` để quay lại PowerShell.
+Trong Session mới đã chọn host WSL, bấm **New terminal** ở bảng bên phải để mở Bash trực tiếp. Menu cạnh nút này cho phép chọn **WSL: Ubuntu-24.04 (bash)**, PowerShell hoặc CMD. Nếu bạn đã chọn shell Windows trong Session này, chọn lại mục WSL để quay về Bash. Khi đổi thư mục của Session, hãy mở tab Terminal mới để dùng thư mục mới.
 
-```powershell
-wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --exec /bin/bash -i
+Kiểm tra distro, thư mục và shell hiện tại bằng lệnh sau.
+
+```bash
+echo "$WSL_DISTRO_NAME"
+pwd
+ps -p "$$" -o comm=
 ```
 
 ## Xử lý lỗi
@@ -71,7 +79,7 @@ wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --ex
 
 ## Phạm vi
 
-Remote Development chuyển các công cụ Session được hỗ trợ sang WSL. Bảng file, terminal và diff vẫn dùng workspace của Desktop. Chỉ dùng với workspace tin cậy. DSH rc.5 chưa chuyển chính sách sandbox sang công cụ tìm kiếm từ xa. Luồng cài bằng Git URL và chọn thư mục WSL đã được thử trên một profile Desktop Windows riêng.
+Remote Development chuyển các công cụ Session được hỗ trợ sang WSL. Files và diff dùng thư mục gốc của Workspace trên Desktop. Chỉ dùng với workspace tin cậy. DSH rc.5 chưa chuyển chính sách sandbox sang công cụ tìm kiếm từ xa. Luồng cài bằng Git URL và chọn thư mục WSL đã được thử trên một profile Desktop Windows riêng.
 
 ## Phát triển và đóng góp
 

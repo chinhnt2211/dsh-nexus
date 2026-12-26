@@ -16,6 +16,8 @@
     "packages/dsh-remote-dev/icon.svg"
   ],
   "exports": {
+    ".": "./packages/dsh-remote-dev/lib/index.js",
+    "./client": "./packages/dsh-remote-dev/lib/nexus-client.js",
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
@@ -24,6 +26,7 @@
     "./remote-dev/icon": "./packages/dsh-remote-dev/icon.svg"
   },
   "dsh": {
+    "client": { "inject": ["@deepseek-ai/dsh-client-ui-react", "@deepseek-ai/dsh-client-ui-primitives"], "platform": "web" },
     "bundle": {
       "patch": "./cordis.patch.yml",
       "platforms": ["win32"]

@@ -1,6 +1,8 @@
 import { transport } from './transport.js';
 import { automaticTransport, installedUbuntu } from './auto-wsl.js';
 import { parseHosts } from './config.js';
+import { registerWorkspaceHost } from './workspace-host.js';
+import { registerTerminal } from './terminal.js';
 function workspaceTarget(path, hosts) {
     const match = path?.replaceAll('/', '\\').match(/^\\\\(?:wsl[.]localhost|wsl[$])\\([^\\]+)(?:\\(.*))?$/i);
     if (!match)
@@ -23,6 +25,11 @@ export function apply(ctx, config) {
         seen.add(id);
         return [{ handle: ctx.execHosts.handle(id), distro }];
     }) : [];
+    registerWorkspaceHost(ctx, seen);
+    registerTerminal(ctx, new Map([
+        ...hosts.map(({ id, host }) => [id, host.distro]),
+        ...automatic.map(({ handle, distro }) => [handle, distro]),
+    ]));
     ctx.on('agent/created', async ({ agent, source }) => {
         if (source !== 'startup' || ctx.agentPresets.composedPreset(agent.ctx) !== 'nexus-remote-dev')
             return;

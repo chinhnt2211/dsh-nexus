@@ -1,8 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ES2023", "module": "NodeNext", "strict": true,
+    "allowJs": true, "target": "ES2023", "module": "NodeNext", "strict": true,
     "exactOptionalPropertyTypes": true, "noUncheckedIndexedAccess": true,
     "outDir": "lib", "rootDir": "src", "skipLibCheck": true, "noEmitOnError": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.js"],
+  "exclude": ["src/client.js"]
 }

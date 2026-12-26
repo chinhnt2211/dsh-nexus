@@ -44,6 +44,10 @@ The first host selection prepares the runtime under `~/.local/share/dsh-nexus` i
 - **Uninstall.** Remove **DSH Nexus** in **Plugins**. Your Linux workspace and downloaded runtime remain on disk.
 - **Custom profiles.** Back up any overrides you added. The preset ID is `nexus-remote-dev`. The `nexus-wsl` entry in `cordis.patch.yml` configures the WSL host provider and still takes precedence over automatic discovery.
 
+## Add a WSL workspace
+
+In the Workspaces header, click the cloud icon beside **Add workspace** to open **Add remote workspace**, select a WSL distro, browse to the project directory, and select **Create workspace**. Nexus saves the Windows share path so DSH can open the file tree, then opens a new **Remote development** Session in the Workspace. This picker supports WSL.
+
 ## Browse WSL files in the right sidebar
 
 Add a Desktop Workspace using its Windows WSL share, for example `\\wsl.localhost\Ubuntu-24.04\home\<LinuxUser>\dev\my-project`. Create a Session in that Workspace. Choose **Remote development** and select the same directory on the WSL host if you want Session tools to run in Linux. Open **Workspace files** in the right sidebar and click a file to preview it.
@@ -54,10 +58,14 @@ When a new Session starts with the **Remote development** preset in a registered
 
 ## Open Bash in the WSL directory
 
-If **New terminal** lists Windows shells, select **PowerShell** and run the command below. Replace the distro name and path with the ones in the Session host picker. Run `pwd` to check the directory and `exit` to return to PowerShell.
+In a new Session with a WSL host selected, click **New terminal** in the right sidebar to launch Bash directly. The dropdown offers **WSL: Ubuntu-24.04 (bash)**, PowerShell and CMD. If you previously chose a Windows shell in this Session, pick the WSL entry to switch back. After changing the Session directory, open a new terminal tab to use it.
 
-```powershell
-wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --exec /bin/bash -i
+Check the distro, working directory and running shell with the following commands.
+
+```bash
+echo "$WSL_DISTRO_NAME"
+pwd
+ps -p "$$" -o comm=
 ```
 
 ## Troubleshooting
@@ -71,7 +79,7 @@ wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --ex
 
 ## Scope
 
-Remote Development routes supported Session tools. Selecting a WSL execution host changes where Session tools run. The right-hand file pane, terminal, and diff still use the Desktop workspace. Use trusted workspaces. DSH rc.5 does not forward sandbox policy to remote search. The Git installation flow and WSL directory selection were verified in a separate Windows Desktop test profile.
+Remote Development routes supported Session tools. Selecting a WSL execution host changes where Session tools run. Files and diffs follow the Desktop workspace. Use trusted workspaces. DSH rc.5 does not forward sandbox policy to remote search. The Git installation flow and WSL directory selection were verified in a separate Windows Desktop test profile.
 
 ## Develop and contribute
 

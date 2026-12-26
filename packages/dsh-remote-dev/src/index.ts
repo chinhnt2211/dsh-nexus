@@ -5,6 +5,8 @@ import { transport, type WslHost } from './transport.js'
 
 import { automaticTransport, installedUbuntu } from './auto-wsl.js'
 import { parseHosts } from './config.js'
+import { registerWorkspaceHost } from './workspace-host.js'
+import { registerTerminal } from './terminal.js'
 
 type Target = { host: string; cwd: string }
 
@@ -31,6 +33,11 @@ export function apply(ctx: Context, config: { hosts: WslHost[], autoWsl?: boolea
     seen.add(id)
     return [{ handle: ctx.execHosts.handle(id), distro }]
   }) : []
+  registerWorkspaceHost(ctx, seen)
+  registerTerminal(ctx, new Map([
+    ...hosts.map(({ id, host }) => [id, host.distro] as const),
+    ...automatic.map(({ handle, distro }) => [handle, distro] as const),
+  ]))
   ctx.on('agent/created', async ({ agent, source }) => {
     if (source !== 'startup' || ctx.agentPresets.composedPreset(agent.ctx) !== 'nexus-remote-dev') return
     const target = workspaceTarget(agent.session.header.cwd, seen)
