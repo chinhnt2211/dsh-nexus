@@ -28,6 +28,16 @@ Add a Desktop Workspace using its Windows WSL share, for example `\\wsl.localhos
 
 Opening a text file in this setup was verified on Desktop rc.5. Selecting a WSL execution host alone leaves the Desktop Workspace file pane attached to the Windows workspace.
 
+When a new Session starts with the **Remote development** preset in a registered distro’s UNC Workspace, the plugin uses that distro and folder by default. You can choose a different directory in the host picker. If the default is unavailable or you change the preset in an open draft, check the host picker before sending a request. **Workspace files** displays the project tree from the Workspace root.
+
+## Open Bash in the WSL directory
+
+If **New terminal** lists Windows shells, select **PowerShell** and run the command below. Replace the distro name and path with the ones in the Session host picker. Run `pwd` to check the directory and `exit` to return to PowerShell.
+
+```powershell
+wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --exec /bin/bash -i
+```
+
 ## Manual configuration
 
 Use this flow for a custom distro name or runtime. The bundle normally provides the picker, so a new profile needs no manifest edit.

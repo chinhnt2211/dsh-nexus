@@ -22,6 +22,16 @@ Trong Desktop, thêm Workspace bằng đường dẫn chia sẻ WSL của Window
 
 Đã thử mở file văn bản trên Desktop rc.5 với Workspace đăng ký bằng đường dẫn này. Chỉ chọn Execution Host WSL trong một Workspace Windows sẽ không chuyển bảng file sang Linux.
 
+Khi một Session mới khởi tạo với preset **Remote development** trong Workspace UNC của distro đã đăng ký, plugin dùng distro và thư mục đó làm mặc định. Bạn có thể chọn thư mục khác trong bộ chọn host. Nếu mặc định không dùng được hoặc bạn đổi preset trên bản nháp đang mở, hãy kiểm tra bộ chọn host trước khi gửi yêu cầu. **Workspace files** vẫn hiển thị cây dự án từ thư mục gốc của Workspace.
+
+## Mở Bash trong thư mục WSL
+
+Nếu **New terminal** hiển thị shell Windows, hãy chọn **PowerShell** rồi chạy lệnh dưới đây. Thay tên distro và đường dẫn theo bộ chọn host của Session. Dùng `pwd` để kiểm tra thư mục và `exit` để quay lại PowerShell.
+
+```powershell
+wsl.exe --distribution Ubuntu-24.04 --cd "/home/<LinuxUser>/dev/my-project" --exec /bin/bash -i
+```
+
 ## Cập nhật và xử lý lỗi
 
 - Gỡ bản plugin cũ trước khi cài lại từ Git URL nếu Plugin Manager báo đã cài. Session và workspace không cần di chuyển.

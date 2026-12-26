@@ -1,6 +1,15 @@
 import { transport } from './transport.js';
 import { automaticTransport, installedUbuntu } from './auto-wsl.js';
 import { parseHosts } from './config.js';
+function workspaceTarget(path, hosts) {
+    const match = path?.replaceAll('/', '\\').match(/^\\\\(?:wsl[.]localhost|wsl[$])\\([^\\]+)(?:\\(.*))?$/i);
+    if (!match)
+        return undefined;
+    const host = 'wsl-' + match[1].toLowerCase();
+    if (!hosts.has(host))
+        return undefined;
+    return { host, cwd: '/' + (match[2] ?? '').replaceAll('\\', '/') };
+}
 export const name = 'remote-dev';
 export const inject = ['execHosts', 'agentPresets', 'tools'];
 export function apply(ctx, config) {
@@ -14,6 +23,22 @@ export function apply(ctx, config) {
         seen.add(id);
         return [{ handle: ctx.execHosts.handle(id), distro }];
     }) : [];
+    ctx.on('agent/created', async ({ agent, source }) => {
+        if (source !== 'startup' || ctx.agentPresets.composedPreset(agent.ctx) !== 'nexus-remote-dev')
+            return;
+        const target = workspaceTarget(agent.session.header.cwd, seen);
+        if (!target)
+            return;
+        const service = ctx.get('toolExecHosts');
+        if (!service || service.selectionOf(agent.session))
+            return;
+        try {
+            await service.set(agent.session, target);
+        }
+        catch {
+            // An unavailable workspace host must not prevent opening the picker to select another one.
+        }
+    });
     ctx.on('tools/pre-execute', async (exec, next) => {
         if (exec.agent && ctx.agentPresets.composedPreset(exec.agent.ctx) === 'nexus-remote-dev'
             && (!exec.host || !seen.has(exec.host.id))) {

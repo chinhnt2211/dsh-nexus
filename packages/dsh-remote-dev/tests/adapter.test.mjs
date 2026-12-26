@@ -20,7 +20,11 @@ function fixture() {
     },
     effect: start => cleanup.push(start()),
     agentPresets: {composedPreset: ctx => ctx.preset},
-    on: (_, fn) => { ctx.policy = fn },
+    on: (event, fn) => {
+      if (event === 'tools/pre-execute') ctx.policy = fn
+      if (event === 'agent/created') ctx.created = fn
+    },
+    get: key => key === 'toolExecHosts' ? ctx.toolExecHosts : undefined,
   }
   return {ctx, registrations, cleanup}
 }
@@ -58,4 +62,32 @@ test('Nexus requires a configured WSL target and preserves other policy decision
 
 test('aborted open does not start WSL', async () => {
   await assert.rejects(transport(host).open({signal:AbortSignal.abort(), killGraceMs:2000}), {name:'AbortError'})
+})
+
+test('new Remote development Sessions inherit their registered UNC workspace', async () => {
+  const {ctx} = fixture()
+  const sessions = new Map()
+  ctx.toolExecHosts = {
+    selectionOf: session => sessions.get(session),
+    async set(session, target) { sessions.set(session, target) },
+  }
+  apply(ctx, {hosts: [host]})
+  const create = async (cwd, preset = 'nexus-remote-dev', source = 'startup', selected) => {
+    const session = {header: {cwd}}
+    if (selected) sessions.set(session, selected)
+    await ctx.created({agent: {ctx: {preset}, session}, source})
+    return sessions.get(session)
+  }
+  const root = String.raw`\\wsl.localhost\Ubuntu-24.04\home\test\My Project`
+  const legacyRoot = String.raw`\\wsl$\UBUNTU-24.04\home\test`
+  const manual = {host: 'wsl-ubuntu-24.04', cwd: '/home/test/other'}
+  assert.deepEqual(await create(root), {host: 'wsl-ubuntu-24.04', cwd: '/home/test/My Project'})
+  assert.deepEqual(await create(legacyRoot), {host: 'wsl-ubuntu-24.04', cwd: '/home/test'})
+  assert.equal(await create(root, 'standard'), undefined)
+  assert.equal(await create(root, 'nexus-remote-dev', 'resume'), undefined)
+  assert.equal(await create(root, 'nexus-remote-dev', 'startup', manual), manual)
+  assert.equal(await create(root.replace('24.04', '26.04')), undefined)
+  assert.equal(await create(String.raw`C:\Users\test`), undefined)
+  ctx.toolExecHosts.set = async () => { throw new Error('host unavailable') }
+  assert.equal(await create(root), undefined)
 })
