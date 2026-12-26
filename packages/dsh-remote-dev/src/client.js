@@ -1,8 +1,9 @@
 import {
-  Button, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular,
+  Button, Tooltip, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular,
   IconChevronUpOutlineRegular, IconFolderOpenOutlineRegular, IconTerminalOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { createElement as h, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { workspaceUnc } from './workspace-unc.js'
 import { workspaceRemote } from './workspace-remote.js'
 
@@ -46,56 +47,34 @@ export async function apply(ctx) {
 
 function RemoteWorkspace({ ctx, wide, label, show }) {
   const anchor = useRef(null)
-  const [attached, setAttached] = useState(false)
+  const [local, setLocal] = useState(null)
   useEffect(() => {
     const sidebar = anchor.current.closest(':has([data-sidebar-workspace-header])') ?? document.body
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.dataset.nexusWorkspace = wide ? 'wide' : 'rail'
-    button.title = label
-    button.setAttribute('aria-label', label)
-    button.onclick = show
-    const ns = 'http://www.w3.org/2000/svg'
-    const icon = document.createElementNS(ns, 'svg')
-    icon.setAttribute('viewBox', '0 0 24 24')
-    icon.setAttribute('width', '16')
-    icon.setAttribute('height', '16')
-    icon.setAttribute('aria-hidden', 'true')
-    const path = document.createElementNS(ns, 'path')
-    path.setAttribute('d', 'M11 20H6a5 5 0 0 1-1-10 7 7 0 0 1 13.7-1.5A5 5 0 0 1 22 13M17 13v9m-4.5-4.5h9')
-    path.setAttribute('fill', 'none')
-    path.setAttribute('stroke', 'currentColor')
-    path.setAttribute('stroke-width', '1.8')
-    path.setAttribute('stroke-linecap', 'round')
-    icon.append(path)
-    button.append(icon)
     const place = () => {
       const header = sidebar.querySelector('[data-sidebar-workspace-header]')
-      const local = header && Array.from(header.querySelectorAll('button')).find(
-        item => item.getAttribute('aria-label') === ctx.locale.bind('workspace')('workspace.add'),
-      )
-      if (local) {
-        button.className = local.className
-        if (local.nextElementSibling !== button) local.after(button)
-      } else {
-        button.remove()
-      }
-      setAttached(Boolean(local))
+      const add = ctx.locale.bind('workspace')('workspace.add')
+      setLocal(header?.querySelector(`button[aria-label="${CSS.escape(add)}"]`) ?? null)
     }
     const observer = new MutationObserver(place)
     observer.observe(sidebar, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] })
     place()
-    return () => {
-      observer.disconnect()
-      button.remove()
-    }
-  }, [ctx, label, wide, show])
+    return () => observer.disconnect()
+  }, [ctx, wide])
+
+  const trigger = h(Tooltip, { label, side: 'bottom', delayMs: 500, portal: true },
+    h('button', {
+      type: 'button', 'aria-label': label, onClick: show, className: local?.className,
+      'data-nexus-workspace': wide ? 'wide' : 'rail',
+    }, !local && wide ? label : h('svg', {
+      viewBox: '0 0 24 24', width: wide ? 16 : 18, height: wide ? 16 : 18, 'aria-hidden': true,
+      fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round',
+    }, h('path', { d: 'M11 20H6a5 5 0 0 1-1-10 7 7 0 0 1 13.7-1.5A5 5 0 0 1 22 13M17 13v9m-4.5-4.5h9' }))))
   return h('div', { ref: anchor, style: { display: 'contents' } },
     h('style', null, `
       [data-sidebar-workspace-header]:not(:has([aria-expanded="true"])) div:has(> [data-nexus-workspace="wide"]) { max-width: 92px }
       [data-sidebar-workspace-header] div:has(> [data-nexus-workspace="rail"]) { flex-direction: column }
     `),
-    !attached && h('button', { type: 'button', title: label, 'aria-label': label, onClick: show }, wide ? label : '+'))
+    local?.parentElement ? createPortal(trigger, local.parentElement) : trigger)
 }
 
 function FolderDialog({ ctx, vi, label, close }) {

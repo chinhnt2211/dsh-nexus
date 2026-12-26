@@ -30,7 +30,7 @@ test('both installation packages expose a loadable DSH client entry', async () =
     runInNewContext(script, { window: { __ModuleLoader__: { load: registration => { entry = registration } } } })
     assert.equal(entry.id, id)
     const client = entry.factory(module => {
-      assert.ok(module === 'react' || manifest.dsh.client.inject.includes(module.replace(/\/client$/, '')))
+      assert.ok(module === 'react' || module === 'react-dom' || manifest.dsh.client.inject.includes(module.replace(/\/client$/, '')))
       return {}
     })
     assert.equal(typeof client.apply, 'function')
